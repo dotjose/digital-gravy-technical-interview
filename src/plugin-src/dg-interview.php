@@ -20,6 +20,7 @@ $registry = new DgInterview\Blocks\BlockRegistry();
 $registry->register( new DgInterview\Blocks\DivBlock() );
 $registry->register( new DgInterview\Blocks\HeadingBlock() );
 $registry->register( new DgInterview\Blocks\ParagraphBlock() );
+$registry->register( new DgInterview\Blocks\LinkBlock() );
 
 new DgInterview\Blocks\BlockAnnotator();
 new DgInterview\Builder\BuilderLink();

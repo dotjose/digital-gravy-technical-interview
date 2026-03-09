@@ -66,6 +66,22 @@ describe('Modifiers', () => {
 		expect(modifier!('Hi', 10)).toBe('Hi');
 	});
 
+	it('truncates to word count when input has simple spaces', () => {
+		const modifier = getModifier('truncateWords');
+		expect(modifier).toBeDefined();
+		expect(modifier!('The quick brown fox jumps', 3)).toBe(
+			'The quick brown...',
+		);
+	});
+
+	it('handles multiple consecutive spaces and trims whitespaces', () => {
+		const modifier = getModifier('truncateWords');
+		expect(modifier).toBeDefined();
+		expect(modifier!('  hello   world  foo   bar  ', 3)).toBe(
+			'hello world foo...',
+		);
+	});
+
 	// ── Unknown modifier ─────────────────────────────────────────────
 
 	it('returns undefined when modifier not found', () => {
@@ -122,5 +138,49 @@ describe('Modifiers', () => {
 		expect(applyModifier('The quick brown fox', 'truncateWords(2)')).toBe(
 			'The quick...',
 		);
+	});
+
+	// ── numberFormat ─────────────────────────────────────────────────
+
+	it('formats numbers with default settings', () => {
+		const modifier = getModifier('numberFormat');
+		expect(modifier).toBeDefined();
+		expect(modifier!(1234.56)).toBe('1,235');
+	});
+
+	it('formats numbers with custom decimals and separators', () => {
+		const modifier = getModifier('numberFormat');
+		expect(modifier!(1234.567, 2, '.', ',')).toBe('1,234.57');
+	});
+
+	it('formats numbers with different separators', () => {
+		const modifier = getModifier('numberFormat');
+		expect(modifier!(1234567.89, 2, ',', '.')).toBe('1.234.567,89');
+	});
+
+	it('handles zero decimals correctly', () => {
+		const modifier = getModifier('numberFormat');
+		expect(modifier!(1234.56, 0)).toBe('1,235');
+	});
+
+	it('handles negative numbers correctly', () => {
+		const modifier = getModifier('numberFormat');
+		expect(modifier!(-1234.567, 2, '.', ',')).toBe('-1,234.57');
+	});
+
+	it('returns original value when input is not a number', () => {
+		const modifier = getModifier('numberFormat');
+		expect(modifier!('hello', 2)).toBe('hello');
+	});
+
+	it('returns original value when input is null or undefined', () => {
+		const modifier = getModifier('numberFormat');
+		expect(modifier!(null, 2)).toBeNull();
+		expect(modifier!(undefined, 2)).toBeUndefined();
+	});
+
+	it('handles numeric strings correctly', () => {
+		const modifier = getModifier('numberFormat');
+		expect(modifier!('1234.567', 2, '.', ',')).toBe('1,234.57');
 	});
 });

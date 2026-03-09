@@ -77,7 +77,7 @@ export function getModifier(method: string): ModifierFn | undefined {
 				const ellipsis =
 					typeof args[1] === 'string' ? args[1] : '...';
 
-				const words = value.split(' ');
+				const words = value.trim().split(/\s+/);
 				if (words.length <= wordCount) {
 					return value;
 				}
@@ -120,6 +120,43 @@ export function getModifier(method: string): ModifierFn | undefined {
 				}
 
 				return value.slice(0, charCount) + ellipsis;
+			};
+
+		case 'numberFormat':
+			return (value: unknown, ...args: unknown[]) => {
+				if (value === null || value === undefined) {
+					return value;
+				}
+
+				// Convert numeric string to number
+				const num = typeof value === 'number' ? value : Number(value);
+
+				if (isNaN(num)) {
+					return value;
+				}
+
+				const decimals = typeof args[0] === 'number' ? args[0] : 0;
+				const decimalSeparator =
+					typeof args[1] === 'string' ? args[1] : '.';
+				const thousandsSeparator =
+					typeof args[2] === 'string' ? args[2] : ',';
+
+				// Round to desired decimals
+				const rounded = num.toFixed(decimals);
+
+				// Split into integer and decimal parts
+				const [intPart, fraction] = rounded.split('.');
+
+				// Add thousands separator
+				const integerPart = intPart.replace(
+					/\B(?=(\d{3})+(?!\d))/g,
+					thousandsSeparator,
+				);
+
+				// Combine parts
+				return fraction
+					? integerPart + decimalSeparator + fraction
+					: integerPart;
 			};
 
 		default:

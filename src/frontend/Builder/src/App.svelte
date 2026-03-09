@@ -5,7 +5,10 @@
 		createBuilderEditor,
 		type BuilderEditorController,
 	} from './composables/builder-editor';
-	import { renderPreview } from './composables/preview';
+	import {
+		renderPreview,
+		normalizeLinkBlockDefaults,
+	} from './composables/preview';
 
 	const config = getConfig();
 
@@ -63,7 +66,8 @@
 			.then(async (content) => {
 				loading = false;
 				await tick();
-				initEditor(content);
+				// Inject href="#" and target="" for link blocks so CodeMirror shows full HTML
+				initEditor(normalizeLinkBlockDefaults(content));
 			})
 			.catch((err) => {
 				error = err.message;
@@ -83,9 +87,23 @@
 			void save();
 		};
 
+		// Keep cursor in CodeMirror: when preview iframe steals focus, refocus the editor
+		// so the preview remains read-only and typing/selection stay in the editor.
+		const onFocus = () => {
+			if (
+				previewIframe &&
+				document.activeElement === previewIframe &&
+				editorController
+			) {
+				editorController.focus();
+			}
+		};
+
 		window.addEventListener('keydown', onKeyDown);
+		window.addEventListener('focus', onFocus, true);
 		return () => {
 			window.removeEventListener('keydown', onKeyDown);
+			window.removeEventListener('focus', onFocus, true);
 		};
 	});
 
@@ -120,10 +138,12 @@
 				<div class="builder__editor-content" bind:this={editorContainer}></div>
 			</div>
 			<div class="builder__preview">
-				<div class="builder__preview-header">Preview</div>
+				<div class="builder__preview-header">Preview (read-only)</div>
 				<iframe
 					class="builder__preview-iframe"
 					title="Preview"
+					tabindex="-1"
+					aria-label="Preview pane, read-only; edit in HTML panel"
 					bind:this={previewIframe}
 				></iframe>
 			</div>

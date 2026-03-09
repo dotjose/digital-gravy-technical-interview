@@ -42,6 +42,8 @@ const dataAttrPlugin = ViewPlugin.define(
 export interface BuilderEditorController {
 	getContent: () => string;
 	destroy: () => void;
+	/** Focus the CodeMirror editor (used to keep cursor out of the preview iframe). */
+	focus: () => void;
 }
 
 interface CreateBuilderEditorArgs {
@@ -88,5 +90,6 @@ export function createBuilderEditor({
 	return {
 		getContent: () => view.state.doc.toString(),
 		destroy: () => view.destroy(),
+		focus: () => view.focus(),
 	};
 }
